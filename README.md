@@ -9,7 +9,7 @@ hardcore world. This is a fork of the original mod by FrankLoq.
 
 | Minecraft | Code | Download |
 |---|---|---|
-| 26.3 | [`main`](https://github.com/Jrui15/hardcoreworldreset/tree/main) | [26.3-1.0.3](https://github.com/Jrui15/hardcoreworldreset/releases/tag/v26.3-1.0.3) |
+| 26.3 | [`main`](https://github.com/Jrui15/hardcoreworldreset/tree/main) | [26.3-1.0.4](https://github.com/Jrui15/hardcoreworldreset/releases/tag/v26.3-1.0.4) |
 | 1.21.1 | [`1.21.1`](https://github.com/Jrui15/hardcoreworldreset/tree/1.21.1) | Source only |
 
 `main` holds the newest supported version. Each older version has its own branch.
