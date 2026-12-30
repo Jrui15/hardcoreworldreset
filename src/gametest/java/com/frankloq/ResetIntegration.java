@@ -14,6 +14,8 @@ public class ResetIntegration implements ModInitializer {
     private long originalSeed;
     private java.util.UUID offlineId;
     private int stage, ticks;
+    private net.minecraft.world.entity.item.ItemEntity dropped;
+    private boolean checkedLimbo;
 
     @Override public void onInitialize() {
         if (!Boolean.getBoolean("hwr.integration")) return;
@@ -29,6 +31,10 @@ public class ResetIntegration implements ModInitializer {
             server.getPlayerList().remove(offline);
             first.getInventory().add(new ItemStack(Items.DIAMOND, 32));
             second.getInventory().add(new ItemStack(Items.DIAMOND, 32));
+            dropped = new net.minecraft.world.entity.item.ItemEntity(server.overworld(),
+                    first.getX(), first.getY(), first.getZ(), new ItemStack(Items.EMERALD));
+            dropped.setNeverPickUp();
+            check(server.overworld().addFreshEntity(dropped), "Test item added");
             HardcoreWorldReset.reuseSeed = true;
             first.die(first.damageSources().generic());
             second.die(second.damageSources().generic());
@@ -38,6 +44,23 @@ public class ResetIntegration implements ModInitializer {
             if (stage == 0 || stage == 3) return;
             try {
                 if (++ticks > 1200) throw new AssertionError("Reset timed out");
+                if (!checkedLimbo && WorldResetManager.isResetting()) {
+                    checkedLimbo = true;
+                    check(dropped.getRemovalReason() != net.minecraft.world.entity.Entity.RemovalReason.DISCARDED,
+                            "Old world entities are kept until the reset has passed its safety checks");
+                    var replies = new java.util.ArrayList<String>();
+                    var source = server.createCommandSourceStack().withSource(new net.minecraft.commands.CommandSource() {
+                        @Override public void sendSystemMessage(net.minecraft.network.chat.Component message) { replies.add(message.getString()); }
+                        @Override public boolean acceptsSuccess() { return true; }
+                        @Override public boolean acceptsFailure() { return true; }
+                        @Override public boolean shouldInformAdmins() { return false; }
+                    });
+                    server.getCommands().performPrefixedCommand(source, "hwr startTimer 5");
+                    server.getCommands().performPrefixedCommand(source, "hwr stopCountdown");
+                    check(replies.stream().anyMatch(reply -> reply.contains("Too late to stop")
+                            && reply.contains("timer has been cancelled")), "Late cancellation is reported honestly: " + replies);
+                    check(WorldResetManager.isResetting(), "Late cancellation does not interrupt the reset");
+                }
                 if (WorldResetManager.isResetting() || WorldResetManager.getCurrentTry(server) != stage + 1) return;
                 for (var player : java.util.List.of(first, second)) {
                     check(player.level() == server.overworld(), "Player returned to fresh overworld");
@@ -45,6 +68,7 @@ public class ResetIntegration implements ModInitializer {
                     check(!player.isSpectator(), "Player survival restored");
                 }
                 long seed = server.getWorldGenSettings().options().seed();
+                check(checkedLimbo, "Limbo phase was checked");
                 if (stage == 1) {
                     check(seed == originalSeed, "Reused seed preserved");
                     var returning = ResetAccessorsTest.createPlayer(server.overworld(), offlineId);
