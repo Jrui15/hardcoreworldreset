@@ -12,6 +12,7 @@ import static net.minecraft.commands.Commands.literal;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.protocol.game.ClientboundGameEventPacket;
 import net.minecraft.network.protocol.game.ClientboundSetHealthPacket;
+import net.minecraft.network.protocol.game.ServerboundClientCommandPacket;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -413,6 +414,17 @@ public class HardcoreWorldReset implements ModInitializer {
 		}
 	}
 
+	// Outside hardcore, a scheduled reset can catch players on the vanilla death screen.
+	// Dead players cannot be teleported, so respawn them as if they had clicked the button.
+	static void respawnDeadPlayers(MinecraftServer server) {
+		for (ServerPlayer player : java.util.List.copyOf(server.getPlayerList().getPlayers())) {
+			if (player.isDeadOrDying()) {
+				player.connection.handleClientCommand(new ServerboundClientCommandPacket(
+						ServerboundClientCommandPacket.Action.PERFORM_RESPAWN));
+			}
+		}
+	}
+
 	private static void executeLimboTeleport(MinecraftServer server) {
 		LOGGER.info("Teleporting all players to Limbo...");
 
@@ -422,6 +434,7 @@ public class HardcoreWorldReset implements ModInitializer {
             WorldResetManager.unlockCountdown();
             return;
         }
+        respawnDeadPlayers(server);
         java.util.Map<ServerPlayer, GameType> teleportModes = new java.util.HashMap<>();
         int successCount = 0;
 		int failCount = 0;
