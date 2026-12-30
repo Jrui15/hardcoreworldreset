@@ -58,11 +58,18 @@ All commands except `timeRemaining` require operator permissions.
 
 See [docs/26.3-port.md](docs/26.3-port.md) for build, test and recovery instructions.
 
+## AI disclosure
+
+Most of what this version adds to the original mod was written with generative AI tools:
+the ports to newer Minecraft versions, the later fixes, the tests and this documentation.
+Jrui15 directed the work and tested it in the game. This applies only to the changes made
+here, not to FrankLoq's original mod.
+
 ## Credits and license
 
 - Original mod: FrankLoq
   ([CurseForge](https://www.curseforge.com/minecraft/mc-mods/hardcore-world-reset),
   [source](https://github.com/FrankLoq/hardcoreworldreset))
-- 26.3 version and later changes: Jrui15
+- 26.3 version and later changes: maintained by Jrui15, written mostly with AI tools
 
 Released under the [MIT License](LICENSE), the same license as the original.
