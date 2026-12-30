@@ -1,6 +1,7 @@
 package com.frankloq;
 
 import com.frankloq.reset.PlayerRespawner;
+import com.frankloq.reset.RunHistory;
 import com.frankloq.reset.WorldResetManager;
 import net.fabricmc.api.ModInitializer;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
@@ -54,6 +55,7 @@ public class HardcoreWorldReset implements ModInitializer {
 			resetInProgress = false;
 			limboCountdownTicks = -1;
 			WorldResetManager.unlockCountdown();
+			RunHistory.discardPendingDeaths();
             for (ServerPlayer player : server.getPlayerList().getPlayers()) {
                 GameType mode = previousModes.remove(player.getUUID());
                 if (mode != null) player.setGameMode(mode);
@@ -88,6 +90,7 @@ public class HardcoreWorldReset implements ModInitializer {
                 throw new IllegalStateException("An interrupted world reset requires recovery; see docs/26.3-port.md");
             }
         });
+		ServerLifecycleEvents.SERVER_STARTED.register(RunHistory::start);
 		ServerTickEvents.END_SERVER_TICK.register(this::onServerTick);
 
 		ServerLifecycleEvents.SERVER_STOPPING.register(HardcoreWorldReset::cancelCountdown);
@@ -225,6 +228,11 @@ public class HardcoreWorldReset implements ModInitializer {
 										);
 										return 1;
 									})))
+
+					// 8. Run history, death leaderboard and the seed for the next world
+					.then(HistoryCommands.history())
+					.then(HistoryCommands.deaths())
+					.then(HistoryCommands.nextSeed())
 			);
 		});
 
@@ -393,10 +401,12 @@ public class HardcoreWorldReset implements ModInitializer {
 		MinecraftServer server = player.level().getServer();
 		if (server == null) return;
 
+		Component deathMessage = damageSource.getLocalizedDeathMessage(player);
+		RunHistory.recordDeath(player, deathMessage.getString());
+
 		if (WorldResetManager.tryLockCountdown()) {
 
 			// Broadcast vanilla death message only for the first player
-			Component deathMessage = damageSource.getLocalizedDeathMessage(player);
 			server.getPlayerList().broadcastSystemMessage(deathMessage, false);
 
 			resetInProgress = true;
@@ -471,6 +481,7 @@ public class HardcoreWorldReset implements ModInitializer {
             }
             previousModes.clear();
 			WorldResetManager.unlockCountdown();
+			RunHistory.discardPendingDeaths();
 			server.getPlayerList().broadcastSystemMessage(
 					Component.literal("§cFailed to teleport all players to Limbo. Check logs."),
 					false
@@ -496,6 +507,10 @@ public class HardcoreWorldReset implements ModInitializer {
 		// Respawn all players into the fresh world
 		PlayerRespawner.respawnAllPlayers(server);
         previousModes.clear();
+
+		// Sum up the run that just ended
+		server.getPlayerList().broadcastSystemMessage(
+				Component.literal(HistoryCommands.describe(RunHistory.runs(server).getLast())), false);
 
 		// Broadcasts the try counter
 		server.getPlayerList().broadcastSystemMessage(

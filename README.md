@@ -40,10 +40,12 @@ don't send them bug reports about it.
   then moved to a waiting area while the Overworld, Nether and End are recreated.
 - Inventories, ender chests, experience, statistics and advancements are cleared.
 - In non-hardcore worlds, players die and respawn normally.
+- Each run is recorded: how long it lasted, who died and how. Deaths are also counted per
+  player. Both are saved with the world and kept after a reset.
 
 ## Commands
 
-All commands except `timeRemaining` require operator permissions.
+All commands except `timeRemaining`, `history` and `deaths` require operator permissions.
 
 | Command | Effect |
 |---|---|
@@ -52,6 +54,9 @@ All commands except `timeRemaining` require operator permissions.
 | `/hwr startTimer <minutes>` | Reset repeatedly on a timer, in any world, hardcore or not |
 | `/hwr timeRemaining` | Show the time until the scheduled reset |
 | `/hwr reuseSameSeed <true\|false>` | Keep the same seed after each reset |
+| `/hwr nextSeed <seed>` | Choose the seed for the next world only. Use `clear` instead of a seed to undo it |
+| `/hwr history [page]` | Show past runs, newest first, and the longest run |
+| `/hwr deaths [page]` | Show how many times each player has died, most deaths first |
 | `/hwr alwaysShowActionBar <true\|false>` | Always show the timer above the hotbar |
 
 ## Building

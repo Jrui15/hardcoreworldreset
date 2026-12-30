@@ -63,6 +63,17 @@ public class ResetAccessorsTest {
         helper.assertTrue(first.gameMode() == net.minecraft.world.level.GameType.ADVENTURE &&
                 second.gameMode() == net.minecraft.world.level.GameType.SURVIVAL, "Original modes are restored");
         helper.assertTrue(!com.frankloq.reset.WorldResetManager.isResetting(), "No reset began");
+        helper.assertTrue(com.frankloq.reset.RunHistory.leaderboard(helper.getLevel().getServer()).isEmpty()
+                && com.frankloq.reset.RunHistory.runs(helper.getLevel().getServer()).isEmpty(),
+                "A cancelled countdown is not recorded");
+        helper.succeed();
+    }
+
+    @GameTest
+    public void durationsAreReadable(GameTestHelper helper) {
+        helper.assertTrue(HistoryCommands.formatDuration(19).equals("0s"), "Less than a second");
+        helper.assertTrue(HistoryCommands.formatDuration(20 * 125).equals("2m 5s"), "Minutes and seconds");
+        helper.assertTrue(HistoryCommands.formatDuration(20L * 3600 * 30 + 20 * 60 * 14).equals("30h 14m"), "Hours and minutes");
         helper.succeed();
     }
 
