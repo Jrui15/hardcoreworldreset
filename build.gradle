@@ -83,7 +83,7 @@ if (project.hasProperty('gameTests')) {
             delete directory
             directory.mkdirs()
             new File(directory, 'eula.txt').text = 'eula=true\n'
-            new File(directory, 'server.properties').text = 'online-mode=false\nserver-ip=127.0.0.1\nserver-port=25576\nview-distance=2\nsimulation-distance=2\n'
+            new File(directory, 'server.properties').text = 'online-mode=false\nhardcore=true\nserver-ip=127.0.0.1\nserver-port=25576\nview-distance=2\nsimulation-distance=2\n'
         }
         doLast {
             if (!layout.buildDirectory.file('run/resetIntegration/hwr-integration-passed').get().asFile.exists()) {
