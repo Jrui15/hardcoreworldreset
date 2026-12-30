@@ -55,15 +55,37 @@ public class ResetAccessorsTest {
         var second = createPlayer(helper);
         first.setGameMode(net.minecraft.world.level.GameType.ADVENTURE);
         second.setGameMode(net.minecraft.world.level.GameType.SURVIVAL);
-        first.die(first.damageSources().generic());
-        second.die(second.damageSources().generic());
-        helper.assertTrue(first.isSpectator() && second.isSpectator(), "Death mixin protects both players");
+        // The GameTest world is not hardcore, so call the handler directly. ResetIntegration covers the mixin.
+        HardcoreWorldReset.handlePlayerDeath(first, first.damageSources().generic());
+        HardcoreWorldReset.handlePlayerDeath(second, second.damageSources().generic());
+        helper.assertTrue(first.isSpectator() && second.isSpectator(), "Death handler protects both players");
         helper.assertTrue(HardcoreWorldReset.cancelCountdown(helper.getLevel().getServer()), "Countdown cancels");
         helper.assertTrue(first.gameMode() == net.minecraft.world.level.GameType.ADVENTURE &&
                 second.gameMode() == net.minecraft.world.level.GameType.SURVIVAL, "Original modes are restored");
         helper.assertTrue(!com.frankloq.reset.WorldResetManager.isResetting(), "No reset began");
         helper.succeed();
     }
+
+    @GameTest(maxTicks = 100)
+    public void nonHardcoreDeathStaysVanilla(GameTestHelper helper) {
+        var server = helper.getLevel().getServer();
+        helper.assertTrue(!server.isHardcore(), "GameTest world is not hardcore");
+        var player = createPlayer(helper);
+        player.setGameMode(net.minecraft.world.level.GameType.SURVIVAL);
+        player.setHealth(0);
+        player.die(player.damageSources().generic());
+        helper.assertTrue(player.isDeadOrDying() && !player.isSpectator(), "Vanilla death is not intercepted");
+        // Wait until the death animation has removed the player, the hardest case for a scheduled reset.
+        helper.runAfterDelay(30, () -> {
+            HardcoreWorldReset.respawnDeadPlayers(server);
+            var respawned = server.getPlayerList().getPlayer(player.getUUID());
+            helper.assertTrue(respawned != null && respawned != player && respawned.isAlive() && !respawned.isRemoved(),
+                    "Dead player is respawned before a scheduled reset");
+            server.getPlayerList().remove(respawned);
+            helper.succeed();
+        });
+    }
+
     private static net.minecraft.server.level.ServerPlayer createPlayer(GameTestHelper helper) {
         return createPlayer(helper.getLevel(), java.util.UUID.randomUUID());
     }
