@@ -1,9 +1,9 @@
 name: Build and GameTests
 on:
   push:
-    branches: [port/26.3]
+    branches: [main, "port/**"]
   pull_request:
-    branches: [port/26.3, port/26.2]
+    branches: [main, "port/**"]
 permissions:
   contents: read
 jobs:
