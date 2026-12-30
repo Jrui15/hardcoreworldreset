@@ -2,9 +2,13 @@
 	"schemaVersion": 1,
 	"id": "hardcoreworldreset",
 	"version": "${version}",
-	"name": "HardcoreWorldReset",
-	"description": "Erases the world and creates a new one when a player dies in a hardcore world.",
-	"authors": ["FrankLoq"],
+	"name": "Hardcore World Reset Continued",
+	"description": "Erases the world and creates a new one when a player dies in a hardcore world. Unofficial continuation of Hardcore World Reset by FrankLoq.",
+	"authors": ["Jrui15", "FrankLoq (original mod)"],
+	"contact": {
+		"homepage": "https://github.com/Jrui15/hardcoreworldreset",
+		"sources": "https://github.com/Jrui15/hardcoreworldreset"
+	},
 	"license": "MIT",
 	"environment": "*",
 	"entrypoints": {

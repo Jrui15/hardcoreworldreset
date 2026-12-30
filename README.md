@@ -1,7 +1,12 @@
-# HardcoreWorldReset
+# Hardcore World Reset Continued
 
 A Fabric mod that erases the world and creates a new one when a player dies in a
-hardcore world. This is a fork of the original mod by FrankLoq.
+hardcore world, without closing the game or server.
+
+This is an unofficial continuation of
+[Hardcore World Reset](https://www.curseforge.com/minecraft/mc-mods/hardcore-world-reset)
+by FrankLoq, which is discontinued. FrankLoq is not involved in this version, so please
+don't send them bug reports about it.
 
 **This mod permanently erases worlds. Back up anything you want to keep.**
 
@@ -9,8 +14,8 @@ hardcore world. This is a fork of the original mod by FrankLoq.
 
 | Minecraft | Code | Download |
 |---|---|---|
-| 26.3 | [`main`](https://github.com/Jrui15/hardcoreworldreset/tree/main) | [26.3-1.0.4](https://github.com/Jrui15/hardcoreworldreset/releases/tag/v26.3-1.0.4) |
-| 1.21.1 | [`1.21.1`](https://github.com/Jrui15/hardcoreworldreset/tree/1.21.1) | Source only |
+| 26.3 | [`main`](https://github.com/Jrui15/hardcoreworldreset/tree/main) | [Releases](https://github.com/Jrui15/hardcoreworldreset/releases) |
+| 1.21.1 | [`1.21.1`](https://github.com/Jrui15/hardcoreworldreset/tree/1.21.1) | Source only: the original code, which resets every world |
 
 `main` holds the newest supported version. Each older version has its own branch.
 
@@ -18,6 +23,16 @@ hardcore world. This is a fork of the original mod by FrankLoq.
 
 1. Install [Fabric Loader](https://fabricmc.net/use/) 0.19.5 or newer. Java 25 is required.
 2. Put [Fabric API](https://modrinth.com/mod/fabric-api) for 26.3 and the mod JAR in your `mods` folder.
+3. Remove the original Hardcore World Reset if you have it. Both use the same mod ID, so
+   they can't be installed together.
+
+## Changes from the original
+
+- Runs on Minecraft 26.3.
+- Dying only resets hardcore worlds. Other worlds keep normal death and respawning.
+- Safety checks run before anything is erased. If one fails, the server stops and the old
+  world is kept.
+- If a reset is interrupted, the world is blocked from loading until it has been checked.
 
 ## What it does
 
@@ -43,6 +58,11 @@ All commands except `timeRemaining` require operator permissions.
 
 See [docs/26.3-port.md](docs/26.3-port.md) for build, test and recovery instructions.
 
-## License
+## Credits and license
 
-[MIT](LICENSE)
+- Original mod: FrankLoq
+  ([CurseForge](https://www.curseforge.com/minecraft/mc-mods/hardcore-world-reset),
+  [source](https://github.com/FrankLoq/hardcoreworldreset))
+- 26.3 version and later changes: Jrui15
+
+Released under the [MIT License](LICENSE), the same license as the original.
