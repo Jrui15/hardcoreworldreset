@@ -27,11 +27,6 @@ public abstract class PlayerDeathMixin {
 			return; // Only hardcore worlds reset on death; everything else dies and respawns as in vanilla.
 		}
 
-		HardcoreWorldReset.LOGGER.info(
-				"MIXIN FIRED for player: {}",
-				player.getName().getString()
-		);
-
 		ci.cancel();
 		HardcoreWorldReset.handlePlayerDeath(player, damageSource);
 	}
