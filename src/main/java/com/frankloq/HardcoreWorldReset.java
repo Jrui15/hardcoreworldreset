@@ -10,7 +10,6 @@ import net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents;
 import static net.minecraft.commands.Commands.literal;
 
 import net.minecraft.network.chat.Component;
-import net.minecraft.network.protocol.game.ClientboundGameEventPacket;
 import net.minecraft.network.protocol.game.ClientboundSetHealthPacket;
 import net.minecraft.network.protocol.game.ServerboundClientCommandPacket;
 import net.minecraft.server.MinecraftServer;
@@ -73,6 +72,12 @@ public class HardcoreWorldReset implements ModInitializer {
 		return stopped;
 	}
 
+	// Once players are in limbo the reset cannot be cancelled, only a repeating timer can.
+	static Component tooLateMessage(boolean timerStopped) {
+		return Component.literal("§c[Reset] §7Too late to stop: the world is already being erased."
+				+ (timerStopped ? " The repeating timer has been cancelled." : ""));
+	}
+
 	@Override
 	public void onInitialize() {
 		LOGGER.info("HardcoreWorldReset initialized.");
@@ -107,8 +112,13 @@ public class HardcoreWorldReset implements ModInitializer {
 					.then(literal("stopCountdown")
 							.requires(source -> source.permissions().hasPermission(net.minecraft.server.permissions.Permissions.COMMANDS_GAMEMASTER)) // Makes command require op status
 							.executes(context -> {
-								if (cancelCountdown(context.getSource().getServer())) {
-									context.getSource().getServer().getPlayerList().broadcastSystemMessage(
+								MinecraftServer server = context.getSource().getServer();
+								boolean erasing = WorldResetManager.isResetting();
+								boolean stopped = cancelCountdown(server);
+								if (erasing) {
+									context.getSource().sendFailure(tooLateMessage(stopped));
+								} else if (stopped) {
+									server.getPlayerList().broadcastSystemMessage(
 											Component.literal("§a[Reset] §7Countdown aborted! The world is safe."), false
 									);
 								} else {
@@ -122,17 +132,14 @@ public class HardcoreWorldReset implements ModInitializer {
 							.requires(source -> source.permissions().hasPermission(net.minecraft.server.permissions.Permissions.COMMANDS_GAMEMASTER))
 							.executes(context -> {
 								modEnabled = false;
-								boolean stopped = cancelCountdown(context.getSource().getServer());
+								MinecraftServer server = context.getSource().getServer();
+								boolean erasing = WorldResetManager.isResetting();
+								boolean stopped = cancelCountdown(server);
 
-								if (stopped) {
-									context.getSource().getServer().getPlayerList().broadcastSystemMessage(
-											Component.literal("§c[Reset] §7Mod disabled and active reset aborted."), false
-									);
-								} else {
-									context.getSource().getServer().getPlayerList().broadcastSystemMessage(
-											Component.literal("§c[Reset] §7Mod disabled. Deaths will no longer reset the world."), false
-									);
-								}
+								server.getPlayerList().broadcastSystemMessage(Component.literal(stopped && !erasing
+										? "§c[Reset] §7Mod disabled and active reset aborted."
+										: "§c[Reset] §7Mod disabled. Deaths will no longer reset the world."), false);
+								if (erasing) context.getSource().sendFailure(tooLateMessage(stopped));
 								return 1;
 							}))
 
@@ -382,12 +389,6 @@ public class HardcoreWorldReset implements ModInitializer {
 
 		// Switch to spectator
 		player.setGameMode(GameType.SPECTATOR);
-		player.connection.send(
-				new ClientboundGameEventPacket(
-						ClientboundGameEventPacket.CHANGE_GAME_MODE,
-						3.0f
-				)
-		);
 
 		MinecraftServer server = player.level().getServer();
 		if (server == null) return;
@@ -481,26 +482,6 @@ public class HardcoreWorldReset implements ModInitializer {
 
 		// All players are in Limbo, now begin the actual world reset
 		limboCountdownTicks = -1;
-
-		// Clear entities safely
-		LOGGER.info("Clearing overworld entities to prevent chunk-holder crash...");
-		ServerLevel overworld = server.getLevel(Level.OVERWORLD);
-		if (overworld != null) {
-			// Create a safe temporary list
-			java.util.List<net.minecraft.world.entity.Entity> entitiesToRemove = new java.util.ArrayList<>();
-
-			// Gather everything that isn't a player
-			for (net.minecraft.world.entity.Entity entity : overworld.getAllEntities()) {
-				if (entity != null && !(entity instanceof ServerPlayer)) {
-					entitiesToRemove.add(entity);
-				}
-			}
-
-			// Delete them safely outside the main iteration loop
-			for (net.minecraft.world.entity.Entity entity : entitiesToRemove) {
-				entity.discard();
-			}
-		}
 
 		WorldResetManager.beginReset(server);
 	}

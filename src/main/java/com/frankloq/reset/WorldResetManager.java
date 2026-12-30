@@ -113,10 +113,10 @@ public class WorldResetManager {
                 LevelResource.PLAYER_STATS_DIR, LevelResource.PLAYER_DATA_DIR}) {
             validateTree(root, server.getWorldPath(resource));
         }
-        server.saveEverything(true, true, true);
         Files.writeString(root.resolve("hardcore_reset_in_progress"),
                 "Reset interrupted. Restore a backup or inspect all dimensions before removing this file.",
                 java.nio.file.StandardOpenOption.CREATE_NEW);
+        // Closing a level also saves it, so no separate save is needed first.
         for (var level : oldLevels.values()) level.close();
         for (var key : oldLevels.keySet()) {
             Path dimension = access.hwr$storage().getDimensionPath(key);
@@ -157,7 +157,7 @@ public class WorldResetManager {
         overworld.resetWeatherCycle();
         currentTry++;
         Files.writeString(root.resolve("hardcore_state.txt"), Integer.toString(currentTry));
-        server.saveEverything(true, true, true);
+        // The new worlds are saved in the DONE phase, before the in-progress marker is removed.
         HardcoreWorldReset.LOGGER.info("Recreated vanilla dimensions with seed {} (attempt {})", seed, currentTry);
     }
     private static void validateTree(Path root, Path path) throws IOException {

@@ -3,9 +3,9 @@
 	"id": "hardcoreworldreset",
 	"version": "${version}",
 	"name": "HardcoreWorldReset",
-	"description": "Erases the world and creates a new one each time a player dies.",
+	"description": "Erases the world and creates a new one when a player dies in a hardcore world.",
 	"authors": ["FrankLoq"],
-	"license": "CC0-1.0",
+	"license": "MIT",
 	"environment": "*",
 	"entrypoints": {
 		"main": [
