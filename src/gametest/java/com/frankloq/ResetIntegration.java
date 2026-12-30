@@ -18,6 +18,7 @@ public class ResetIntegration implements ModInitializer {
     @Override public void onInitialize() {
         if (!Boolean.getBoolean("hwr.integration")) return;
         ServerLifecycleEvents.SERVER_STARTED.register(server -> {
+            check(server.isHardcore(), "Integration world is hardcore");
             originalSeed = server.getWorldGenSettings().options().seed();
             first = ResetAccessorsTest.createPlayer(server.overworld(), java.util.UUID.randomUUID());
             second = ResetAccessorsTest.createPlayer(server.overworld(), java.util.UUID.randomUUID());
