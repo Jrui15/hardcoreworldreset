@@ -45,6 +45,7 @@ public class WorldResetManager {
         phaseTimer = 0;
         currentTry = 1;
         hasLoadedTryCount = false;
+        RunHistory.resetSession();
     }
     public static int getCurrentTry(MinecraftServer server) {
         if (!hasLoadedTryCount) {
@@ -134,7 +135,9 @@ public class WorldResetManager {
         playerAccess.hwr$stats().keySet().removeIf(id -> playerList.getPlayer(id) == null);
         playerAccess.hwr$advancements().keySet().removeIf(id -> playerList.getPlayer(id) == null);
         WorldGenSettings previous = server.getWorldGenSettings();
-        long seed = HardcoreWorldReset.reuseSeed ? previous.options().seed() : new java.util.Random().nextLong();
+        // A seed chosen with /hwr nextSeed is used for this world only.
+        long seed = RunHistory.takeNextSeed(server).orElseGet(() ->
+                HardcoreWorldReset.reuseSeed ? previous.options().seed() : new java.util.Random().nextLong());
         WorldGenSettings settings = new WorldGenSettings(previous.options().withSeed(OptionalLong.of(seed)), previous.dimensions());
         access.hwr$setWorldGenSettings(settings);
         server.getDataStorage().set(WorldGenSettings.TYPE, settings);
@@ -155,6 +158,7 @@ public class WorldResetManager {
         server.registryAccess().lookupOrThrow(Registries.WORLD_CLOCK).listElements()
                 .forEach(clock -> server.clockManager().setTotalTicks(clock, 0L));
         overworld.resetWeatherCycle();
+        RunHistory.finishRun(server, currentTry);
         currentTry++;
         Files.writeString(root.resolve("hardcore_state.txt"), Integer.toString(currentTry));
         // The new worlds are saved in the DONE phase, before the in-progress marker is removed.
