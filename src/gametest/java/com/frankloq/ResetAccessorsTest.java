@@ -77,6 +77,22 @@ public class ResetAccessorsTest {
         helper.succeed();
     }
 
+    public static java.util.UUID singleplayerOwner;
+
+    @GameTest
+    public void singleplayerOwnerCanChooseSeed(GameTestHelper helper) {
+        var server = helper.getLevel().getServer();
+        var player = createPlayer(helper);
+        var command = server.getCommands().getDispatcher().getRoot().getChild("hwr").getChild("nextSeed");
+        helper.assertTrue(!server.getPlayerList().isOp(player.nameAndId()), "Test player is not an operator");
+        helper.assertTrue(!command.canUse(player.createCommandSourceStack()), "Hidden from ordinary players");
+        singleplayerOwner = player.getUUID();
+        boolean allowed = command.canUse(player.createCommandSourceStack());
+        singleplayerOwner = null;
+        helper.assertTrue(allowed, "Available to the singleplayer world owner without commands enabled");
+        helper.succeed();
+    }
+
     @GameTest(maxTicks = 100)
     public void nonHardcoreDeathStaysVanilla(GameTestHelper helper) {
         var server = helper.getLevel().getServer();

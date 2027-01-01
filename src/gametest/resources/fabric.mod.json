@@ -2,6 +2,7 @@
   "schemaVersion": 1,
   "id": "hardcoreworldreset-test",
   "version": "1.0.0",
+  "mixins": ["hardcoreworldreset-test.mixins.json"],
   "name": "HardcoreWorldReset integration tests",
   "environment": "*",
   "entrypoints": { "main": ["com.frankloq.ResetIntegration"], "fabric-gametest": ["com.frankloq.ResetAccessorsTest"] }

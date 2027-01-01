@@ -46,6 +46,7 @@ don't send them bug reports about it.
 ## Commands
 
 All commands except `timeRemaining`, `history` and `deaths` require operator permissions.
+In singleplayer, the world owner can also use `nextSeed`, even with commands turned off.
 
 | Command | Effect |
 |---|---|

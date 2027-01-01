@@ -40,7 +40,7 @@ final class HistoryCommands {
 
     static LiteralArgumentBuilder<CommandSourceStack> nextSeed() {
         return literal("nextSeed")
-                .requires(source -> source.permissions().hasPermission(Permissions.COMMANDS_GAMEMASTER))
+                .requires(HistoryCommands::canChooseSeed)
                 .executes(context -> {
                     OptionalLong seed = RunHistory.nextSeed(context.getSource().getServer());
                     reply(context.getSource(), seed.isPresent()
@@ -60,6 +60,13 @@ final class HistoryCommands {
                             }
                             return chooseSeed(context.getSource(), seed);
                         }));
+    }
+
+    // Minecraft always turns commands off in singleplayer hardcore worlds, so their owner is never an operator.
+    static boolean canChooseSeed(CommandSourceStack source) {
+        var player = source.getPlayer();
+        return source.permissions().hasPermission(Permissions.COMMANDS_GAMEMASTER)
+                || player != null && source.getServer().isSingleplayerOwner(player.nameAndId());
     }
 
     private static int chooseSeed(CommandSourceStack source, OptionalLong seed) {

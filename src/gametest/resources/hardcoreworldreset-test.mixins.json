@@ -1,0 +1,9 @@
+{
+  "required": true,
+  "package": "com.frankloq.testmixin",
+  "compatibilityLevel": "JAVA_25",
+  "mixins": ["GameTestServerMixin"],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}
