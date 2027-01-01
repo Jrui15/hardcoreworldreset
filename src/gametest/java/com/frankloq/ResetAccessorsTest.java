@@ -83,13 +83,16 @@ public class ResetAccessorsTest {
     public void singleplayerOwnerCanChooseSeed(GameTestHelper helper) {
         var server = helper.getLevel().getServer();
         var player = createPlayer(helper);
-        var command = server.getCommands().getDispatcher().getRoot().getChild("hwr").getChild("nextSeed");
         helper.assertTrue(!server.getPlayerList().isOp(player.nameAndId()), "Test player is not an operator");
-        helper.assertTrue(!command.canUse(player.createCommandSourceStack()), "Hidden from ordinary players");
+        helper.assertTrue(!ResetIntegration.run(player.createCommandSourceStack(), "hwr nextSeed").toString().contains("next world"),
+                "Refused for ordinary players");
         singleplayerOwner = player.getUUID();
-        boolean allowed = command.canUse(player.createCommandSourceStack());
+        var replies = ResetIntegration.run(player.createCommandSourceStack(), "hwr nextSeed");
+        var otherReplies = ResetIntegration.run(player.createCommandSourceStack(), "hwr off");
         singleplayerOwner = null;
-        helper.assertTrue(allowed, "Available to the singleplayer world owner without commands enabled");
+        helper.assertTrue(replies.toString().contains("next world"),
+                "Available to the singleplayer world owner without commands enabled: " + replies);
+        helper.assertTrue(!otherReplies.isEmpty() && HardcoreWorldReset.isModEnabled(), "Other operator commands are still refused");
         helper.succeed();
     }
 

@@ -6,20 +6,23 @@ import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.MinecraftServer;
+import net.minecraft.server.permissions.PermissionCheck;
+import net.minecraft.server.permissions.PermissionProviderCheck;
 import net.minecraft.server.permissions.Permissions;
 import net.minecraft.world.level.levelgen.WorldOptions;
 
 import java.util.OptionalLong;
+import java.util.function.Predicate;
 
 import static com.mojang.brigadier.arguments.IntegerArgumentType.getInteger;
-import static com.mojang.brigadier.arguments.IntegerArgumentType.integer;
 import static com.mojang.brigadier.arguments.StringArgumentType.getString;
-import static com.mojang.brigadier.arguments.StringArgumentType.greedyString;
 import static net.minecraft.commands.Commands.argument;
 import static net.minecraft.commands.Commands.literal;
 
 /** /hwr history, /hwr deaths and /hwr nextSeed. */
 final class HistoryCommands {
+    static final Predicate<CommandSourceStack> OPERATOR =
+            new PermissionProviderCheck<>(new PermissionCheck.Require(Permissions.COMMANDS_GAMEMASTER));
     private static final int PAGE_SIZE = 8;
 
     private HistoryCommands() {}
@@ -27,20 +30,20 @@ final class HistoryCommands {
     static LiteralArgumentBuilder<CommandSourceStack> history() {
         return literal("history")
                 .executes(context -> showHistory(context.getSource(), 1))
-                .then(argument("page", integer(1))
+                .then(argument("page", CommandSupport.positiveInteger())
                         .executes(context -> showHistory(context.getSource(), getInteger(context, "page"))));
     }
 
     static LiteralArgumentBuilder<CommandSourceStack> deaths() {
         return literal("deaths")
                 .executes(context -> showDeaths(context.getSource(), 1))
-                .then(argument("page", integer(1))
+                .then(argument("page", CommandSupport.positiveInteger())
                         .executes(context -> showDeaths(context.getSource(), getInteger(context, "page"))));
     }
 
     static LiteralArgumentBuilder<CommandSourceStack> nextSeed() {
         return literal("nextSeed")
-                .requires(HistoryCommands::canChooseSeed)
+                .requires(CommandSupport.rule(HistoryCommands::canChooseSeed))
                 .executes(context -> {
                     OptionalLong seed = RunHistory.nextSeed(context.getSource().getServer());
                     reply(context.getSource(), seed.isPresent()
@@ -50,7 +53,7 @@ final class HistoryCommands {
                     return 1;
                 })
                 .then(literal("clear").executes(context -> chooseSeed(context.getSource(), OptionalLong.empty())))
-                .then(argument("seed", greedyString())
+                .then(argument("seed", CommandSupport.text())
                         .executes(context -> {
                             // Same rules as the world creation screen: numbers are used as they are, text is hashed.
                             OptionalLong seed = WorldOptions.parseSeed(getString(context, "seed"));
@@ -63,9 +66,9 @@ final class HistoryCommands {
     }
 
     // Minecraft always turns commands off in singleplayer hardcore worlds, so their owner is never an operator.
-    static boolean canChooseSeed(CommandSourceStack source) {
+    private static boolean canChooseSeed(CommandSourceStack source) {
         var player = source.getPlayer();
-        return source.permissions().hasPermission(Permissions.COMMANDS_GAMEMASTER)
+        return OPERATOR.test(source)
                 || player != null && source.getServer().isSingleplayerOwner(player.nameAndId());
     }
 

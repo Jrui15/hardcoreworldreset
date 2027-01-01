@@ -20,9 +20,9 @@
 		"hardcoreworldreset.mixins.json"
 	],
 	"depends": {
-		"fabricloader": ">=0.19.5",
-		"minecraft": "~26.3",
+		"fabricloader": ">=${loader}",
+		"minecraft": "${minecraft}",
 		"java": ">=25",
-		"fabric-api": "*"
+		"fabric-api": "${fabricApi}"
 	}
 }

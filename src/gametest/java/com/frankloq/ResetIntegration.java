@@ -107,6 +107,8 @@ public class ResetIntegration implements ModInitializer {
                     check(RunHistory.currentRunTicks(server) < 100, "The new run is timed from its start");
                     var history = run(server, "hwr history");
                     check(history.stream().anyMatch(line -> line.contains("#4") && line.contains("lasted")), "History command: " + history);
+                    check(run(server, "hwr history 1").equals(history), "History page argument");
+                    check(run(server, "hwr alwaysShowActionBar false").isEmpty(), "True or false argument");
                     var deaths = run(server, "hwr deaths");
                     check(deaths.stream().anyMatch(line -> line.contains("has died") && line.contains("4")), "Deaths command: " + deaths);
                     HardcoreWorldReset.LOGGER.info("History output: {} {}", history, deaths);
@@ -127,14 +129,17 @@ public class ResetIntegration implements ModInitializer {
                 .resolve("hardcore_history.json"));
     }
     private static java.util.List<String> run(net.minecraft.server.MinecraftServer server, String command) {
+        return run(server.createCommandSourceStack(), command);
+    }
+    static java.util.List<String> run(net.minecraft.commands.CommandSourceStack sender, String command) {
         var replies = new java.util.ArrayList<String>();
-        var source = server.createCommandSourceStack().withSource(new net.minecraft.commands.CommandSource() {
+        var source = sender.withSource(new net.minecraft.commands.CommandSource() {
             @Override public void sendSystemMessage(net.minecraft.network.chat.Component message) { replies.add(message.getString()); }
             @Override public boolean acceptsSuccess() { return true; }
             @Override public boolean acceptsFailure() { return true; }
             @Override public boolean shouldInformAdmins() { return false; }
         });
-        server.getCommands().performPrefixedCommand(source, command);
+        sender.getServer().getCommands().performPrefixedCommand(source, command);
         return replies;
     }
     private static void check(boolean condition, String message) {

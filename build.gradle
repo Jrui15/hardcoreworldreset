@@ -3,16 +3,24 @@ plugins {
 	id 'maven-publish'
 }
 
+// Settings for the chosen Minecraft version. Any of them can be overridden with -P.
+def target = new Properties()
+file("versions/${project.target}.properties").withInputStream { target.load(it) }
+def setting = { String key -> project.findProperty(key) ?: target.getProperty(key) }
+
 version = project.mod_version
 group = project.maven_group
 
-// Only file names carry the Minecraft version, e.g. hardcoreworldreset-1.0.7-26.3.jar
+// Only file names carry the Minecraft version, e.g. hardcoreworldreset-1.0.7-26.4.x.jar
 tasks.withType(AbstractArchiveTask).configureEach {
-	archiveVersion = "${project.mod_version}-${project.minecraft_version}"
+	archiveVersion = "${project.mod_version}-${setting("file_label")}"
 }
 
 repositories {
 }
+
+// Code that differs between Minecraft versions
+sourceSets.main.java.srcDir "src/mc${project.target}/java"
 
 // Opt-in integration tests use a disposable world under build/run/gameTest.
 if (project.hasProperty('gameTests')) {
@@ -28,16 +36,20 @@ if (project.hasProperty('gameTests')) {
 }
 
 dependencies {
-	minecraft "com.mojang:minecraft:${project.minecraft_version}"
-	implementation "net.fabricmc:fabric-loader:${project.loader_version}"
-	implementation "net.fabricmc.fabric-api:fabric-api:${project.fabric_api_version}"
+	minecraft "com.mojang:minecraft:${setting("minecraft_version")}"
+	implementation "net.fabricmc:fabric-loader:${setting("loader_version")}"
+	implementation "net.fabricmc.fabric-api:fabric-api:${setting("fabric_api_version")}"
 }
 
 processResources {
 	inputs.property "version", project.version
+	inputs.property "loader", setting("loader_version")
+	inputs.property "minecraft", setting("minecraft_range")
+	inputs.property "fabricApi", setting("fabric_api_range")
 
 	filesMatching("fabric.mod.json") {
-		expand "version": inputs.properties.version
+		expand "version": inputs.properties.version, "loader": inputs.properties.loader, "minecraft": inputs.properties.minecraft,
+				"fabricApi": inputs.properties.fabricApi
 	}
 }
 
