@@ -77,6 +77,25 @@ public class ResetAccessorsTest {
         helper.succeed();
     }
 
+    public static java.util.UUID singleplayerOwner;
+
+    @GameTest
+    public void singleplayerOwnerCanChooseSeed(GameTestHelper helper) {
+        var server = helper.getLevel().getServer();
+        var player = createPlayer(helper);
+        helper.assertTrue(!server.getPlayerList().isOp(player.nameAndId()), "Test player is not an operator");
+        helper.assertTrue(!ResetIntegration.run(player.createCommandSourceStack(), "hwr nextSeed").toString().contains("next world"),
+                "Refused for ordinary players");
+        singleplayerOwner = player.getUUID();
+        var replies = ResetIntegration.run(player.createCommandSourceStack(), "hwr nextSeed");
+        var otherReplies = ResetIntegration.run(player.createCommandSourceStack(), "hwr off");
+        singleplayerOwner = null;
+        helper.assertTrue(replies.toString().contains("next world"),
+                "Available to the singleplayer world owner without commands enabled: " + replies);
+        helper.assertTrue(!otherReplies.isEmpty() && HardcoreWorldReset.isModEnabled(), "Other operator commands are still refused");
+        helper.succeed();
+    }
+
     @GameTest(maxTicks = 100)
     public void nonHardcoreDeathStaysVanilla(GameTestHelper helper) {
         var server = helper.getLevel().getServer();

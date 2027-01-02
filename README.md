@@ -14,21 +14,24 @@ don't send them bug reports about it.
 
 | Minecraft | Code | Download |
 |---|---|---|
+| 26.4.x (26.4 and 26.4.1 tested) | [`main`](https://github.com/Jrui15/hardcoreworldreset/tree/main) | [Releases](https://github.com/Jrui15/hardcoreworldreset/releases) |
 | 26.3 | [`main`](https://github.com/Jrui15/hardcoreworldreset/tree/main) | [Releases](https://github.com/Jrui15/hardcoreworldreset/releases) |
 | 1.21.1 | [`1.21.1`](https://github.com/Jrui15/hardcoreworldreset/tree/1.21.1) | Source only: the original code, which resets every world |
 
-`main` holds the newest supported version. Each older version has its own branch.
+`main` builds a separate JAR for 26.3 and for 26.4.x. Use the one whose file name ends with your
+Minecraft version. 1.21.1 has its own branch.
 
-## Install (26.3)
+## Install
 
-1. Install [Fabric Loader](https://fabricmc.net/use/) 0.19.5 or newer. Java 25 is required.
-2. Put [Fabric API](https://modrinth.com/mod/fabric-api) for 26.3 and the mod JAR in your `mods` folder.
+1. Install [Fabric Loader](https://fabricmc.net/use/) 0.20.0 or newer (0.19.5 is enough for
+   Minecraft 26.3). Java 25 is required.
+2. Put [Fabric API](https://modrinth.com/mod/fabric-api) for your Minecraft version and the matching mod JAR in your `mods` folder.
 3. Remove the original Hardcore World Reset if you have it. Both use the same mod ID, so
    they can't be installed together.
 
 ## Changes from the original
 
-- Runs on Minecraft 26.3.
+- Runs on Minecraft 26.3 and 26.4.x.
 - Dying only resets hardcore worlds. Other worlds keep normal death and respawning.
 - Safety checks run before anything is erased. If one fails, the server stops and the old
   world is kept.
@@ -46,6 +49,7 @@ don't send them bug reports about it.
 ## Commands
 
 All commands except `timeRemaining`, `history` and `deaths` require operator permissions.
+In singleplayer, the world owner can also use `nextSeed`, even with commands turned off.
 
 | Command | Effect |
 |---|---|

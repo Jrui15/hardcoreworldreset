@@ -21,10 +21,8 @@ import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.Level;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import static com.mojang.brigadier.arguments.IntegerArgumentType.integer;
 import static com.mojang.brigadier.arguments.IntegerArgumentType.getInteger;
 import static net.minecraft.commands.Commands.argument;
-import static com.mojang.brigadier.arguments.BoolArgumentType.bool;
 import static com.mojang.brigadier.arguments.BoolArgumentType.getBool;
 
 public class HardcoreWorldReset implements ModInitializer {
@@ -113,7 +111,7 @@ public class HardcoreWorldReset implements ModInitializer {
 
 					// stopCountdown (Aborts any active reset without turning off the mod)
 					.then(literal("stopCountdown")
-							.requires(source -> source.permissions().hasPermission(net.minecraft.server.permissions.Permissions.COMMANDS_GAMEMASTER)) // Makes command require op status
+							.requires(HistoryCommands.OPERATOR) // Makes command require op status
 							.executes(context -> {
 								MinecraftServer server = context.getSource().getServer();
 								boolean erasing = WorldResetManager.isResetting();
@@ -132,7 +130,7 @@ public class HardcoreWorldReset implements ModInitializer {
 
 					// 2. off (Disables the mod and aborts any active reset)
 					.then(literal("off")
-							.requires(source -> source.permissions().hasPermission(net.minecraft.server.permissions.Permissions.COMMANDS_GAMEMASTER))
+							.requires(HistoryCommands.OPERATOR)
 							.executes(context -> {
 								modEnabled = false;
 								MinecraftServer server = context.getSource().getServer();
@@ -148,7 +146,7 @@ public class HardcoreWorldReset implements ModInitializer {
 
 					// 3. on (Enables the mod)
 					.then(literal("on")
-							.requires(source -> source.permissions().hasPermission(net.minecraft.server.permissions.Permissions.COMMANDS_GAMEMASTER))
+							.requires(HistoryCommands.OPERATOR)
 							.executes(context -> {
 								modEnabled = true;
 								context.getSource().getServer().getPlayerList().broadcastSystemMessage(
@@ -158,8 +156,8 @@ public class HardcoreWorldReset implements ModInitializer {
 							}))
 					// 4. startTimer (Sets a timer in minutes)
 					.then(literal("startTimer")
-							.requires(source -> source.permissions().hasPermission(net.minecraft.server.permissions.Permissions.COMMANDS_GAMEMASTER))
-							.then(argument("minutes", integer(1))
+							.requires(HistoryCommands.OPERATOR)
+							.then(argument("minutes", CommandSupport.positiveInteger())
 									.executes(context -> {
 										int mins = getInteger(context, "minutes");
 
@@ -196,8 +194,8 @@ public class HardcoreWorldReset implements ModInitializer {
 
 					// 6. reuseSameSeed (Toggles on/off the seed reuse feature in-game)
 					.then(literal("reuseSameSeed")
-							.requires(source -> source.permissions().hasPermission(net.minecraft.server.permissions.Permissions.COMMANDS_GAMEMASTER))
-							.then(argument("value", bool())
+							.requires(HistoryCommands.OPERATOR)
+							.then(argument("value", CommandSupport.trueOrFalse())
 									.executes(context -> {
 										boolean value = getBool(context, "value");
 
@@ -215,8 +213,8 @@ public class HardcoreWorldReset implements ModInitializer {
 
 					// 7. alwaysShowActionBar (Toggles the permanent action bar)
 					.then(literal("alwaysShowActionBar")
-							.requires(source -> source.permissions().hasPermission(net.minecraft.server.permissions.Permissions.COMMANDS_GAMEMASTER))
-							.then(argument("value", bool())
+							.requires(HistoryCommands.OPERATOR)
+							.then(argument("value", CommandSupport.trueOrFalse())
 									.executes(context -> {
 										boolean value = getBool(context, "value");
 

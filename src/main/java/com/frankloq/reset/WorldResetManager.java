@@ -3,7 +3,6 @@ package com.frankloq.reset;
 import com.frankloq.HardcoreWorldReset;
 import com.frankloq.LimboDimension;
 import com.frankloq.mixin.MinecraftServerAccessor;
-import com.frankloq.mixin.ServerLevelAccessor;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
@@ -11,12 +10,10 @@ import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.Level;
-import net.minecraft.world.level.biome.BiomeManager;
 import net.minecraft.world.level.dimension.LevelStem;
 import net.minecraft.world.level.levelgen.WorldGenSettings;
 import net.minecraft.world.level.storage.LevelData;
 import net.minecraft.world.level.storage.LevelResource;
-import net.minecraft.world.level.storage.ServerLevelData;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.LinkOption;
@@ -146,9 +143,7 @@ public class WorldResetManager {
             var key = entry.getKey();
             ServerLevel old = entry.getValue();
             LevelStem stem = settings.dimensions().get(ResourceKey.create(Registries.LEVEL_STEM, key.identifier())).orElseThrow();
-            ServerLevel fresh = new ServerLevel(server, access.hwr$executor(), access.hwr$storage(),
-                    (ServerLevelData) old.getLevelData(), key, stem, server.getWorldData().isDebugWorld(),
-                    BiomeManager.obfuscateSeed(seed), ((ServerLevelAccessor) old).hwr$customSpawners(), key.equals(Level.OVERWORLD));
+            ServerLevel fresh = LevelFactory.create(server, key, stem, old);
             access.hwr$levels().put(key, fresh);
             server.getPlayerList().addWorldborderListener(fresh);
         }
